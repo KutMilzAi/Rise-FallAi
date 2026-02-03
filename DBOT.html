@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUT R&F Ai V6 ✨ AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        
+        :root {
+            --bg-dark: #020202;
+            --panel-dark: #0a0a0a;
+            --indigo-accent: #6366f1;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #cbd5e1;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height:100vh;
+            position:relative;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .quantum-border {
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glow-indigo {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .neural-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        /* Lock screen overlay (polished trading app style) */
+        .lock-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(3,7,18,0.85), rgba(3,7,18,0.95));
+            z-index: 9999;
+            backdrop-filter: blur(6px);
+        }
+        .lock-card {
+            width: 90%;
+            max-width: 520px;
+            background: linear-gradient(180deg, rgba(10,10,10,0.95), rgba(12,12,12,0.98));
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 2px 8px rgba(99,102,241,0.02) inset;
+            transition: transform 240ms ease, box-shadow 240ms ease;
+            transform: translateY(0);
+        }
+        .lock-card:hover { transform: translateY(-6px); box-shadow: 0 28px 80px rgba(6,7,14,0.8); }
+        .lock-header { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+        .lock-logo { width:56px; height:56px; background: linear-gradient(135deg,#6366f1,#06b6d4); border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-family:'JetBrains Mono', monospace; font-size:16px; }
+        .lock-title { color:#ffffff; font-size:18px; font-weight:800; letter-spacing:0.4px; }
+        .lock-sub { color:#9aa4b2; font-size:12px; margin-top:2px; }
+        .lock-card .hint { margin:0; }
+        .lock-field { width:100%; display:flex; align-items:center; gap:10px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); padding:10px 12px; border-radius:10px; color:#e6edf3; }
+        .lock-field input { background:transparent; border:0; outline:0; color:#e6edf3; width:100%; font-size:14px; }
+        .lock-field input::placeholder { color:#94a3b8; opacity:1; }
+        .lock-actions { display:flex; gap:10px; margin-top:12px; }
+        .btn-unlock { flex:1; padding:12px 14px; border-radius:10px; background:linear-gradient(90deg,#6366f1,#4f46e5); color:#fff; font-weight:800; border:0; cursor:pointer; box-shadow:0 8px 24px rgba(79,70,229,0.12); }
+        .btn-unlock.secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#cbd5e1; }
+        .remember-row { display:flex; align-items:center; gap:8px; color:#9aa4b2; font-size:13px; margin-top:8px; }
+        .login-error { color:#ff7a7a; font-size:12px; margin-top:8px; display:none; }
+        .btn-admin { display:inline-block; border-radius:10px; padding:8px 12px; background:#064e3b; color:#dcfce7; font-weight:700; border:1px solid rgba(4,120,87,0.08); box-shadow:0 6px 18px rgba(4,120,87,0.06); }
+    </style>
+</head>
+<body class="p-4">
+    <!-- LOCK OVERLAY (visible until correct credentials entered) -->
+    <div id="loginOverlay" class="lock-overlay">
+        <div class="lock-card">
+            <div class="lock-header">
+                <div class="lock-logo">KR</div>
+                <div>
+                    <div class="lock-title">KUT R&F Ai</div>
+                        <div class="lock-sub">Protected access — enter your credentials to continue. If it's your first time, contact admin via Telegram.</div>
+                </div>
+            </div>
+            <form id="loginForm">
+                <div class="lock-field" style="margin-bottom:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:0.8"><path d="M12 12c2.21 0 4-1.79 4-4V6a4 4 0 0 0-8 0v2c0 2.21 1.79 4 4 4z" stroke="#9aa4b2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="lockUser" placeholder="Username" autocomplete="username" /></div>
+                <div class="lock-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:0.8"><path d="M6 10v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6" stroke="#9aa4b2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="3" width="8" height="7" rx="2" stroke="#9aa4b2" stroke-width="1.2"/></svg><input id="lockPass" type="password" placeholder="Password" autocomplete="current-password" /></div>
+                <div class="remember-row"><input type="checkbox" id="rememberMe" /><label for="rememberMe">Remember me</label></div>
+                <div class="lock-actions">
+                    <button type="submit" id="unlockBtn" class="btn-unlock">Unlock</button>
+                    <button type="button" class="btn-unlock secondary" onclick="document.getElementById('lockPass').value=''">Clear</button>
+                </div>
+                <div style="margin-top:10px; display:flex; justify-content:center;">
+                    <a id="adminTelegramBtn" href="https://t.me/KutMilz876" target="_blank" rel="noopener" class="btn-admin" style="text-decoration:none; padding:8px 14px; border-radius:10px; background:#dcfce7; color:#064e3b; font-weight:700;">Admin Telegram</a>
+                </div>
+                <div id="loginError" class="login-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app" style="display:none;">
+    <div class="max-w-6xl mx-auto space-y-4">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between bg-[#0a0a0a] p-5 rounded-2xl quantum-border shadow-2xl relative overflow-hidden">
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <div id="statusGlow" class="absolute inset-0 bg-indigo-500 blur-lg opacity-0 transition-opacity"></div>
+                    <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center relative">
+                        <i data-lucide="zap" class="w-7 h-7 text-white fill-current"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-black text-white tracking-tighter uppercase italic">KUT <span class="text-indigo-500">QUANTUM</span></h1>
+                        <span class="bg-indigo-500/10 text-indigo-400 text-[8px] font-black px-1.5 py-0.5 rounded border border-indigo-500/20 uppercase tracking-widest">V6 ✨ AI</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest flex items-center gap-2 mt-0.5">
+                        <div id="connIndicator" class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                        <span id="connText">Neural Link: Disconnected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 mt-4 md:mt-0">
+                <button id="voiceBriefingBtn" class="flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-white/5 rounded-xl text-[10px] font-bold text-slate-400 hover:text-white hover:border-indigo-500 transition-all">
+                    <i data-lucide="volume-2" class="w-3 h-3 text-indigo-400"></i> ✨ Voice Briefing
+                </button>
+                <div class="text-right">
+                    <div class="text-[9px] font-black text-slate-500 uppercase">Balance</div>
+                    <div class="text-lg font-mono font-black text-emerald-400 tracking-tighter">
+                        <span id="balanceDisplay">0.00</span> <span id="currencyDisplay" class="text-[10px] opacity-50 ml-1">USD</span>
+                    </div>
+                </div>
+                <button id="connectBtn" class="px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-indigo-500 shadow-lg shadow-indigo-500/20">
+                    Connect
+                </button>
+                <button id="logoutBtn" style="display:none; margin-left:6px;" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-rose-500 shadow-lg shadow-rose-500/20">Logout</button>
+                <div style="display:flex; align-items:center; gap:6px; margin-left:auto;">
+                    <label for="bulkTop" style="font-size:10px; color:#9ca3af;">Bulk</label>
+                    <input id="bulkTop" type="number" min="1" value="1" style="width:56px; padding:6px 8px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.06); color:#cbd5e1;" />
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            <aside class="lg:col-span-4 space-y-4">
+                <!-- AI Strategy Optimizer -->
+                <section class="bg-indigo-600/5 p-6 rounded-2xl border border-indigo-500/20 shadow-xl relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-[10px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Market Sentinel
+                        </h2>
+                        <div id="aiLoader" class="hidden"><i data-lucide="loader-2" class="w-4 h-4 animate-spin text-indigo-400"></i></div>
+                    </div>
+
+                    <div id="aiContent" class="space-y-3 hidden">
+                        <div class="flex items-center gap-3">
+                            <div id="aiSentiment" class="px-2 py-1 rounded text-[9px] font-black uppercase">NEUTRAL</div>
+                            <div class="text-[9px] font-bold uppercase text-slate-400">Conf: <span id="aiConf">0</span>%</div>
+                        </div>
+                        <div class="bg-black/40 p-3 rounded-xl border border-white/5">
+                            <p id="aiAdvice" class="text-[11px] leading-relaxed italic text-slate-300">"Awaiting neural sync..."</p>
+                        </div>
+                        <button id="optimizeStrategyBtn" class="w-full py-2 bg-indigo-500/20 border border-indigo-500/40 rounded-xl text-[9px] font-black uppercase text-indigo-300 hover:bg-indigo-500/30 flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="cpu" class="w-3 h-3"></i> ✨ Optimize Neural Logic
+                        </button>
+                    </div>
+
+                    <div id="aiEmpty" class="text-center py-4 border-2 border-dashed border-white/5 rounded-xl">
+                        <p class="text-[9px] font-bold text-slate-600 uppercase">Awaiting ✨ Neural Stream</p>
+                    </div>
+                </section>
+
+                <!-- Configuration -->
+                <section class="bg-[#0a0a0a] p-6 rounded-2xl quantum-border shadow-xl">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-[9px] font-black text-slate-500 uppercase mb-2 block">Market Sector</label>
+                            <select id="marketSelect" class="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-xs font-bold outline-none focus:border-indigo-500">
+                                <option value="R_10">Volatility 10 Index</option>
+                                <option value="R_25">Volatility 25 Index</option>
+                                <option value="R_50">Volatility 50 Index</option>
+                                <option value="R_75">Volatility 75 Index</option>
+                                <option value="R_100" selected>Volatility 100 Index</option>
+                                <option value="1HZ10V">Volatility 10 (1s)</option>
+                                <option value="1HZ100V">Volatility 100 (1s)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <input type="password" id="apiToken" placeholder="Deriv API Token" class="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-xs outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-slate-500 uppercase mb-1 block">Stake</label>
+                                <input type="number" id="stake" value="1" class="w-full bg-black border border-white/10 rounded-xl px-4 py-2 text-xs font-mono outline-none">
+                                <div class="flex items-center gap-2 mt-2">
+                                    <input type="checkbox" id="autoStake" />
+                                    <label for="autoStake" class="text-[9px] font-bold text-slate-400">Auto Stake (allow AI to set stake)</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-slate-500 uppercase mb-1 block">Martingale</label>
+                                <input type="number" id="multiplier" value="2.1" step="0.1" class="w-full bg-black border border-white/10 rounded-xl px-4 py-2 text-xs font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-slate-500 uppercase mb-1 block">Spike Lim.</label>
+                                <input type="number" id="threshold" value="0.45" step="0.01" class="w-full bg-black border border-white/10 rounded-xl px-4 py-2 text-xs font-mono outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-500 uppercase mb-1 block">Duration</label>
+                                    <input type="number" id="duration" value="5" class="w-full bg-black border border-white/10 rounded-xl px-4 py-2 text-xs font-mono outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] font-black text-slate-500 uppercase mb-1 block">Cooldown (ms)</label>
+                                    <input type="number" id="cooldown" value="0" step="1" class="w-full bg-black border border-white/10 rounded-xl px-4 py-2 text-xs font-mono outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-xl bg-black/20 border border-white/5">
+                            <div class="flex items-center gap-2 mb-2">
+                                <input type="checkbox" id="autoTradeOnAi" />
+                                <label for="autoTradeOnAi" class="text-[10px] font-bold">Auto-Trade on AI Signal</label>
+                            </div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <label class="text-[9px] text-slate-400">Confidence Threshold</label>
+                                <input id="autoTradeThreshold" type="number" value="90" min="1" max="100" class="ml-auto w-20 bg-black border border-white/10 rounded-xl px-3 py-1 text-xs" />
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="paperTrade" />
+                                <label for="paperTrade" class="text-[10px] font-bold">Paper Trade (simulate)</label>
+                                <label class="text-[9px] text-slate-400 ml-4">Bulk Size</label>
+                                <input id="bulkSize" type="number" value="1" min="1" class="ml-auto w-20 bg-black border border-white/10 rounded-xl px-3 py-1 text-xs" />
+                            </div>
+                        </div>
+
+                        <button id="startBtn" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-black text-[10px] tracking-widest hover:bg-indigo-500 transition-all opacity-50 cursor-not-allowed">
+                            ENGAGE QUANTUM
+                        </button>
+                    </div>
+                </section>
+            </aside>
+
+            <main class="lg:col-span-8 space-y-4">
+                <!-- Chart -->
+                <div class="bg-[#0a0a0a] p-6 rounded-2xl quantum-border h-[380px] relative shadow-xl overflow-hidden">
+                    <div class="absolute top-6 left-6 z-10">
+                        <div class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1 flex items-center gap-2">
+                            <div id="chartPulse" class="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                            Live Feed: <span id="activeSymbol">R_100</span>
+                        </div>
+                        <h3 id="priceDisplay" class="text-2xl font-mono font-black text-white tracking-tighter">0.0000</h3>
+                    </div>
+                    <!-- Gemini Prediction Overlay -->
+                    <div id="predictionOverlay" class="absolute bottom-6 left-6 z-10 bg-indigo-600/10 border border-indigo-500/20 px-3 py-1.5 rounded-lg hidden">
+                        <span class="text-[8px] font-black text-indigo-400 uppercase tracking-widest block">✨ AI Trend Projection</span>
+                        <div id="predictionPath" class="text-[10px] font-mono text-white">...</div>
+                    </div>
+                    <canvas id="priceChart"></canvas>
+                </div>
+
+                <!-- Manual Controls -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="manualTrade('CALL')" class="group bg-[#0a0a0a] border border-emerald-500/20 hover:border-emerald-500 p-4 rounded-2xl transition-all flex items-center justify-between">
+                        <div class="text-left">
+                            <span class="text-[9px] font-black text-emerald-500 uppercase">Manual Rise</span>
+                            <div class="text-sm font-bold text-white tracking-tight">Purchase Call</div>
+                        </div>
+                        <i data-lucide="chevron-up" class="text-emerald-500 w-6 h-6"></i>
+                    </button>
+                    <button onclick="manualTrade('PUT')" class="group bg-[#0a0a0a] border border-rose-500/20 hover:border-rose-500 p-4 rounded-2xl transition-all flex items-center justify-between">
+                        <div class="text-left">
+                            <span class="text-[9px] font-black text-rose-500 uppercase">Manual Fall</span>
+                            <div class="text-sm font-bold text-white tracking-tight">Purchase Put</div>
+                        </div>
+                        <i data-lucide="chevron-down" class="text-rose-500 w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Stats & Logs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#0a0a0a] p-4 rounded-xl quantum-border space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="activity" class="w-3 h-3 text-indigo-500"></i> Session P&L
+                            </span>
+                            <span id="profitDisplay" class="text-xs font-black text-slate-400">$0.00</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-black/30 p-2 rounded border border-white/5 text-center">
+                                <div class="text-[7px] text-slate-500 uppercase">Wins</div>
+                                <div id="winCount" class="text-[11px] font-bold text-emerald-400">0</div>
+                            </div>
+                            <div class="bg-black/30 p-2 rounded border border-white/5 text-center">
+                                <div class="text-[7px] text-slate-500 uppercase">Losses</div>
+                                <div id="lossCount" class="text-[11px] font-bold text-rose-400">0</div>
+                            </div>
+                            <div class="bg-black/30 p-2 rounded border border-white/5 text-center">
+                                <div class="text-[7px] text-slate-500 uppercase">Level</div>
+                                <div id="martiLevel" class="text-[11px] font-bold text-indigo-400">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="logContainer" class="bg-[#0a0a0a] rounded-2xl quantum-border h-[120px] overflow-y-auto p-4 space-y-1 font-mono text-[10px]">
+                        <div class="text-slate-700 italic">Neural Engine standby...</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Unlock handler moved to top-level so it can be attached reliably
+        function unlockHandler(e){
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const u = document.getElementById('lockUser')?.value || '';
+            const p = document.getElementById('lockPass')?.value || '';
+            const remember = document.getElementById('rememberMe')?.checked;
+            const err = document.getElementById('loginError');
+            console.log('unlockHandler called', { user: u, remember });
+            try {
+                if (err) { err.innerText = 'Debug: unlock handler invoked'; err.style.display = ''; }
+                const ub = document.getElementById('unlockBtn'); if (ub) { ub.disabled = true; ub.innerText = 'Unlocking...'; }
+            } catch(e) { console.warn('debug feedback failed', e); }
+            if (u === 'Kut2026' && p === 'Q1977') {
+                try {
+                    if (remember) {
+                        localStorage.setItem('kut_saved_user', u);
+                        const tokenVal = document.getElementById('apiToken')?.value || '';
+                        if (tokenVal) localStorage.setItem('kut_saved_token', tokenVal);
+                    } else {
+                        localStorage.removeItem('kut_saved_user');
+                        localStorage.removeItem('kut_saved_token');
+                    }
+                } catch (e) { console.warn('localStorage error', e); }
+                window.kut_unlocked = true;
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('app').style.display = '';
+                if (err) err.style.display = 'none';
+                try { const ub = document.getElementById('unlockBtn'); if (ub) { ub.disabled = false; ub.innerText = 'Unlock'; } } catch(e){}
+            } else {
+                if (err) { err.innerText = 'Invalid credentials'; err.style.display = ''; }
+                try { const ub = document.getElementById('unlockBtn'); if (ub) { ub.disabled = false; ub.innerText = 'Unlock'; } } catch(e){}
+            }
+        }
+
+        // Attach unlock handlers robustly
+        function attachUnlockHandlers(){
+            try {
+                const loginForm = document.getElementById('loginForm');
+                if (loginForm && !loginForm._unlockAttached) {
+                    loginForm.addEventListener('submit', unlockHandler);
+                    loginForm._unlockAttached = true;
+                    console.log('loginForm submit handler attached (attachUnlockHandlers)');
+                }
+                const unlockBtn = document.getElementById('unlockBtn');
+                if (unlockBtn && !unlockBtn._unlockAttached) {
+                    unlockBtn.addEventListener('click', unlockHandler);
+                    unlockBtn.onclick = unlockHandler;
+                    unlockBtn._unlockAttached = true;
+                    console.log('unlockBtn click handler attached (attachUnlockHandlers)');
+                }
+            } catch (e) { console.warn('attachUnlockHandlers error', e); }
+        }
+
+        window.onload = function() {
+            console.log('window.onload fired - initializing lock UI');
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            // Lock screen init
+            // Always show lock overlay on load; prefill saved info from localStorage if present
+            const savedUser = localStorage.getItem('kut_saved_user') || '';
+            const savedToken = localStorage.getItem('kut_saved_token') || '';
+            if (savedUser) document.getElementById('lockUser').value = savedUser;
+            if (savedToken) document.getElementById('apiToken').value = savedToken;
+            document.getElementById('loginOverlay').style.display = '';
+            document.getElementById('app').style.display = 'none';
+            // attach handlers
+            attachUnlockHandlers();
+        };
+
+        const apiKey = "AIzaSyBH1mhhjp4UUcBPo5w32WtvIopfo8okAa0"; // Set by runtime
+        const GEMINI_API_KEY = "AIzaSyBH1mhhjp4UUcBPo5w32WtvIopfo8okAa0";
+        const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+        const TTS_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent";
+        
+        let socket = null;
+        let isRunning = false;
+        let ticks = [];
+        let botStats = { profit: 0, wins: 0, losses: 0, marti: 0, lastPrice: null, lastAiEpoch: 0, lastTradeTime: 0 };
+        // trade coordination / debounce
+        let lastTradeTimestamp = 0;
+        let lastTradeSignature = null; // e.g., 'CALL_ai' or 'PUT_spike'
+        let lastAiSignalTime = 0;
+        let aiIntervalId = null; // interval for AI updates
+        let aiReady = false; // set true when AI Market Sentinel returns a valid analysis
+        const tradeDebounceMs = 2000; // prevent duplicate trades within this window
+        const aiPriorityMs = 5000; // if AI triggered recently, suppress spike-triggered trades
+        
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Price',
+                    data: [],
+                    borderColor: '#6366f1',
+                    borderWidth: 2,
+                    fill: true,
+                    backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                    pointRadius: 0,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { display: false },
+                    y: { grid: { color: 'rgba(255,255,255,0.02)' }, ticks: { color: '#475569', font: { size: 9 } } }
+                }
+            }
+        });
+
+        function addLog(msg, type = 'info') {
+            const container = document.getElementById('logContainer');
+            const time = new Date().toLocaleTimeString([], { hour12: false });
+            const colors = { info: 'text-slate-500', success: 'text-emerald-400', error: 'text-rose-400', warn: 'text-amber-400' };
+            const div = document.createElement('div');
+            div.className = `flex gap-2 ${colors[type]}`;
+            div.innerHTML = `<span class="opacity-30">[${time}]</span><span class="uppercase">${msg}</span>`;
+            container.prepend(div);
+        }
+
+        // --- Exponential Backoff Fetch Utility ---
+        async function fetchWithRetry(url, options, retries = 5, backoff = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (err) {
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw err;
+            }
+        }
+
+        // --- ✨ Gemini Feature 1: AI Strategy Optimizer ---
+        async function optimizeStrategy() {
+            addLog("✨ AI analyzing session stats...", "warn");
+            const payload = {
+                contents: [{ parts: [{ text: `Performance: ${botStats.wins}W / ${botStats.losses}L. Recent ticks: ${ticks.slice(-10).map(t => t.price).join(',')}. Current Threshold: ${document.getElementById('threshold').value}. Multiplier: ${document.getElementById('multiplier').value}. Current Stake: ${document.getElementById('stake').value}. Suggest scientifically better settings for a volatility index.` }] }],
+                systemInstruction: { parts: [{ text: "Respond in JSON only: { 'newThreshold': number, 'newMultiplier': number, optional 'newStake': number, 'reason': 'string' }" }] },
+                generationConfig: { responseMimeType: "application/json" }
+            };
+
+            try {
+                const data = await fetchWithRetry(`${GEMINI_URL}?key=${apiKey}`, { 
+                    method: 'POST', 
+                    body: JSON.stringify(payload) 
+                });
+                const ai = JSON.parse(data.candidates[0].content.parts[0].text);
+                
+                document.getElementById('threshold').value = ai.newThreshold;
+                document.getElementById('multiplier').value = ai.newMultiplier;
+                // Only apply stake if user enabled Auto Stake
+                try {
+                    if (ai.newStake !== undefined && document.getElementById('autoStake')?.checked) {
+                        document.getElementById('stake').value = ai.newStake;
+                        addLog(`✨ Auto-Stake applied: $${ai.newStake}`, 'success');
+                    }
+                } catch (e) { /* ignore */ }
+                addLog(`✨ Neural optimization applied: ${ai.reason}`, "success");
+            } catch (e) { 
+                addLog("AI Optimization engine is offline", "error"); 
+            }
+        }
+
+        // --- ✨ Gemini Feature 2: Smart Voice Briefing (TTS) ---
+        async function playVoiceBriefing() {
+            const btn = document.getElementById('voiceBriefingBtn');
+            btn.disabled = true;
+            addLog("✨ Generating Neural Voice Briefing...");
+
+            const sentiment = document.getElementById('aiSentiment').innerText;
+            const summary = `System status report. Market sentiment is currently ${sentiment}. Your session profit stands at ${botStats.profit.toFixed(2)} dollars. Currently monitoring the ${document.getElementById('marketSelect').selectedOptions[0].text}.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: `Say authoritatively: ${summary}` }] }],
+                generationConfig: { 
+                    responseModalities: ["AUDIO"], 
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } 
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const data = await fetchWithRetry(`${TTS_URL}?key=${apiKey}`, { 
+                    method: 'POST', 
+                    body: JSON.stringify(payload) 
+                });
+                const base64Audio = data.candidates[0].content.parts[0].inlineData.data;
+                playPCM(base64Audio);
+            } catch (e) { 
+                addLog("Voice synthesizer failure", "error"); 
+            } finally { 
+                btn.disabled = false; 
+            }
+        }
+
+        function playPCM(base64) {
+            const audioData = atob(base64);
+            const arrayBuffer = new ArrayBuffer(audioData.length);
+            const uint8Array = new Uint8Array(arrayBuffer);
+            for (let i = 0; i < audioData.length; i++) uint8Array[i] = audioData.charCodeAt(i);
+
+            // Extract sample rate from response would be better, but standard is 24k for these models
+            const wavHeader = createWavHeader(uint8Array.length, 24000);
+            const blob = new Blob([wavHeader, uint8Array], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.play();
+        }
+
+        function createWavHeader(dataLength, sampleRate) {
+            const header = new ArrayBuffer(44);
+            const view = new DataView(header);
+            view.setUint32(0, 0x52494646, false); view.setUint32(4, 36 + dataLength, true);
+            view.setUint32(8, 0x57415645, false); view.setUint32(12, 0x666d7420, false);
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            view.setUint32(36, 0x64617461, false); view.setUint32(40, dataLength, true);
+            return header;
+        }
+
+        // --- ✨ Gemini Feature 3: Predictive Signal Analysis ---
+        async function fetchAiAnalysis() {
+            if (ticks.length < 20) return;
+            const loader = document.getElementById('aiLoader');
+            loader.classList.remove('hidden');
+
+            const prices = ticks.slice(-40).map(t => t.price);
+            const prompt = `Volatility Index Ticks: ${prices.join(',')}. Analyze trend and predict next 5 ticks.`;
+            const sysPrompt = `Return JSON only: { "sentiment": "BULLISH/BEARISH/NEUTRAL", "confidence": 0-100, "advice": "short technical note", "projection": [number, number, number, number, number] }`;
+
+            try {
+                const data = await fetchWithRetry(`${GEMINI_URL}?key=${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: sysPrompt }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const ai = JSON.parse(data.candidates[0].content.parts[0].text);
+                updateAiPanel(ai);
+            } catch (e) { 
+                console.error("AI Analysis Error", e); 
+            } finally { 
+                loader.classList.add('hidden'); 
+            }
+        }
+
+        function updateAiPanel(ai) {
+            // AI panel now has a valid analysis
+            aiReady = true;
+            document.getElementById('aiEmpty').classList.add('hidden');
+            document.getElementById('aiContent').classList.remove('hidden');
+            document.getElementById('aiConf').innerText = ai.confidence;
+            document.getElementById('aiAdvice').innerText = `"${ai.advice}"`;
+            
+            const sent = document.getElementById('aiSentiment');
+            sent.innerText = ai.sentiment;
+            sent.className = `px-2 py-1 rounded text-[9px] font-black uppercase ${
+                ai.sentiment === 'BULLISH' ? 'bg-emerald-500/20 text-emerald-400' : 
+                ai.sentiment === 'BEARISH' ? 'bg-rose-500/20 text-rose-400' : 'bg-zinc-800 text-slate-400'
+            }`;
+
+            const overlay = document.getElementById('predictionOverlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('predictionPath').innerText = ai.projection.map(n => n.toFixed(2)).join(' → ');
+
+            // Auto-Trade integration for AI signals (configurable)
+            try {
+                const autoOn = document.getElementById('autoTradeOnAi')?.checked;
+                const thresh = parseFloat(document.getElementById('autoTradeThreshold')?.value) || 90;
+                const effectiveThresh = Math.max(thresh, 90); // enforce minimum 90
+                const bulk = parseInt(document.getElementById('bulkSize')?.value) || 1;
+                const paper = document.getElementById('paperTrade')?.checked;
+                // Only run AI auto-trade when autoOn is enabled, AI has produced a valid analysis, and meets threshold
+                if (autoOn && aiReady && ai.confidence >= effectiveThresh) {
+                    const type = ai.sentiment === 'BULLISH' ? 'CALL' : (ai.sentiment === 'BEARISH' ? 'PUT' : null);
+                    if (type) {
+                        const now = Date.now();
+                        // debounce duplicate AI trades
+                        if (now - lastTradeTimestamp < tradeDebounceMs && lastTradeSignature === `${type}_ai`) {
+                            addLog(`Skipped duplicate AI ${type} signal (debounced)`, 'warn');
+                        } else {
+                            addLog(`✨ AI Auto-Trigger (${ai.confidence}% >= ${effectiveThresh}) => ${type}`, 'success');
+                            // mark AI signal time to suppress immediate spike trades
+                            lastAiSignalTime = now;
+                            lastTradeTimestamp = now;
+                            lastTradeSignature = `${type}_ai`;
+                            // Ensure engine running
+                            if (!isRunning) {
+                                isRunning = true;
+                                const sb = document.getElementById('startBtn');
+                                if (sb) { sb.innerText = 'HALT EXECUTION'; sb.className = `w-full py-4 rounded-xl font-black text-[10px] tracking-widest transition-all bg-rose-600`; }
+                                document.getElementById('statusGlow').style.opacity = '0.3';
+                            }
+                            // executeTrade handles bulk/paper internally
+                            executeTrade(type);
+                        }
+                    }
+                }
+            } catch (e) { console.warn('Auto-trade eval error', e); }
+        }
+
+        // --- Core Application Logic ---
+        function connect() {
+            const token = (document.getElementById('apiToken').value || '').trim();
+            if (!token || token.length < 10) return addLog("API Token required or appears invalid", "error");
+
+            socket = new WebSocket("wss://ws.binaryws.com/websockets/v3?app_id=1089");
+            socket.onopen = () => socket.send(JSON.stringify({ authorize: token }));
+
+            socket.onclose = () => {
+                addLog('Socket closed', 'warn');
+                const btn = document.getElementById('connectBtn');
+                if (btn) {
+                    btn.innerText = 'Connect';
+                    btn.className = 'px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-indigo-500 shadow-lg shadow-indigo-500/20';
+                    btn.disabled = false;
+                }
+                try { document.getElementById('logoutBtn').style.display = 'none'; } catch(e){}
+                document.getElementById('connIndicator').className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+                document.getElementById('connText').innerText = 'Neural Link: Disconnected';
+                document.getElementById('startBtn').classList.add('opacity-50', 'cursor-not-allowed');
+                // clear AI interval if running and reset aiReady
+                try { if (aiIntervalId) { clearInterval(aiIntervalId); aiIntervalId = null; } } catch(e){}
+                aiReady = false;
+                socket = null;
+            };
+
+            socket.onerror = (e) => { addLog('Socket error', 'error'); console.warn(e); };
+
+            socket.onmessage = (msg) => {
+                const data = JSON.parse(msg.data);
+                if (data.error) {
+                    // Show server error and provide helpful hint for authorize failures
+                    addLog(data.error.message, "error");
+                    try {
+                        const msgText = (data.error.message || '').toLowerCase();
+                        if (msgText.includes('authorize') || msgText.includes('authorization')) {
+                            addLog('Authorization failed — verify your Deriv API token (paste the account API token, not the app_id).', 'error');
+                        }
+                    } catch (e) { /* ignore */ }
+
+                    // Reset UI to disconnected state
+                    const btn = document.getElementById('connectBtn');
+                    if (btn) {
+                        btn.innerText = 'Connect';
+                        btn.className = 'px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-indigo-500 shadow-lg shadow-indigo-500/20';
+                        btn.disabled = false;
+                    }
+                    try { document.getElementById('connIndicator').className = "w-1.5 h-1.5 rounded-full bg-rose-500"; } catch(e){}
+                    try { document.getElementById('connText').innerText = 'Neural Link: Disconnected'; } catch(e){}
+                    try { document.getElementById('startBtn').classList.add('opacity-50', 'cursor-not-allowed'); } catch(e){}
+
+                    try { socket.close(); } catch(e){}
+                    socket = null;
+                    return;
+                }
+
+                switch (data.msg_type) {
+                    case 'authorize':
+                        document.getElementById('connIndicator').className = "w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]";
+                        document.getElementById('connText').innerText = `Neural Link: ${data.authorize.loginid}`;
+                        document.getElementById('startBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+                        // update connect button to allow disconnect
+                        const cbtn = document.getElementById('connectBtn');
+                            if (cbtn) { cbtn.innerText = 'Disconnect'; cbtn.className = 'px-6 py-2.5 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-rose-500 shadow-lg shadow-rose-500/20'; cbtn.disabled = false; }
+                            try { const lb = document.getElementById('logoutBtn'); if (lb) { lb.style.display = 'inline-block'; } } catch(e){}
+                        socket.send(JSON.stringify({ balance: 1, subscribe: 1 }));
+                        updateSubscription();
+                        addLog("Quantum Core Online", "success");
+                        // start regular AI analysis polling while connected
+                        try { if (aiIntervalId) clearInterval(aiIntervalId); aiIntervalId = setInterval(fetchAiAnalysis, 15000); fetchAiAnalysis(); } catch(e){}
+                        break;
+                    case 'balance':
+                        document.getElementById('balanceDisplay').innerText = data.balance.balance;
+                        document.getElementById('currencyDisplay').innerText = data.balance.currency;
+                        break;
+                    case 'tick': handleTick(data.tick); break;
+                    case 'proposal_open_contract':
+                        if (data.proposal_open_contract.is_sold) handleResult(data.proposal_open_contract);
+                        break;
+                }
+            };
+        }
+
+        function handleTick(tick) {
+            const price = parseFloat(tick.quote);
+            const time = new Date(tick.epoch * 1000).toLocaleTimeString([], { hour12: false });
+            document.getElementById('priceDisplay').innerText = price.toFixed(4);
+            ticks.push({ price, time });
+            if (ticks.length > 50) ticks.shift();
+
+            priceChart.data.labels = ticks.map(t => t.time);
+            priceChart.data.datasets[0].data = ticks.map(t => t.price);
+            priceChart.update('none');
+
+            // Trigger AI analysis every 15 seconds
+            if (tick.epoch - botStats.lastAiEpoch > 15) {
+                botStats.lastAiEpoch = tick.epoch;
+                fetchAiAnalysis();
+            }
+
+            // Spike detection logic
+            if (isRunning && botStats.lastPrice) {
+                const now = Date.now();
+                const cooldownMs = parseInt(document.getElementById('cooldown').value) || 0;
+
+                // If Auto-Trade on AI is enabled, do not perform spike-based trades here
+                try {
+                    if (document.getElementById('autoTradeOnAi')?.checked) {
+                        addLog('Spike detection skipped while Auto-Trade on AI Signal is enabled', 'info');
+                        // do not run spike trades when AI mode is active
+                    } else {
+                        // If AI recently signaled, avoid spike trades
+                        if (now - lastAiSignalTime < aiPriorityMs) {
+                            // skip spike-triggered trade when AI recently acted
+                        } else if (now - botStats.lastTradeTime >= cooldownMs) {
+                            const diff = Math.abs(price - botStats.lastPrice);
+                            const thresh = parseFloat(document.getElementById('threshold').value);
+                            if (diff >= thresh) {
+                                const spikeType = (price - botStats.lastPrice) > 0 ? 'CALL' : 'PUT';
+                                // debounce repeated spike trades
+                                if (now - lastTradeTimestamp < tradeDebounceMs && lastTradeSignature === `${spikeType}_spike`) {
+                                    addLog(`Skipped duplicate spike ${spikeType} (debounced)`, 'warn');
+                                } else {
+                                    lastTradeTimestamp = now; lastTradeSignature = `${spikeType}_spike`;
+                                    executeTrade(spikeType);
+                                }
+                            }
+                        }
+                    }
+                } catch (e) { console.warn('Spike detection error', e); }
+            }
+            botStats.lastPrice = price;
+        }
+
+        function executeTrade(type) {
+            const paper = document.getElementById('paperTrade')?.checked;
+            const bulk = parseInt(document.getElementById('bulkSize')?.value) || 1;
+
+            botStats.lastTradeTime = Date.now();
+            const stake = parseFloat(document.getElementById('stake').value);
+            const marti = parseFloat(document.getElementById('multiplier').value);
+            const finalStake = (stake * Math.pow(marti, botStats.marti)).toFixed(2);
+
+            // mark trade timestamp/signature to help debounce duplicates
+            lastTradeTimestamp = Date.now();
+            lastTradeSignature = `${type}_exec`;
+
+            if (paper) {
+                for (let i=0;i<bulk;i++) addLog(`PAPER TRADE: ${type} simulated @ $${finalStake}`, 'info');
+                return;
+            }
+
+            if (!socket || socket.readyState !== 1) { addLog('Socket not connected - cannot place real trade', 'error'); return; }
+
+            for (let i=0;i<bulk;i++) {
+                socket.send(JSON.stringify({
+                    buy: 1, price: 5000,
+                    parameters: {
+                        amount: parseFloat(finalStake),
+                        basis: "stake", contract_type: type,
+                        currency: document.getElementById('currencyDisplay').innerText,
+                        duration: parseInt(document.getElementById('duration').value),
+                        duration_unit: "t", symbol: document.getElementById('marketSelect').value
+                    }
+                }));
+            }
+            addLog(`Executing ${type} x${bulk} @ $${finalStake}`, 'info');
+        }
+
+        function handleResult(contract) {
+            const profit = parseFloat(contract.profit);
+            botStats.profit += profit;
+            if (profit > 0) {
+                botStats.wins++; botStats.marti = 0;
+                addLog(`PROFIT: +$${profit.toFixed(2)}`, 'success');
+            } else {
+                botStats.losses++; botStats.marti++;
+                addLog(`LOSS: $${profit.toFixed(2)}`, 'error');
+            }
+            document.getElementById('profitDisplay').innerText = `$${botStats.profit.toFixed(2)}`;
+            document.getElementById('winCount').innerText = botStats.wins;
+            document.getElementById('lossCount').innerText = botStats.losses;
+            document.getElementById('martiLevel').innerText = botStats.marti;
+        }
+
+        function updateSubscription() {
+            if (!socket) return;
+            socket.send(JSON.stringify({ forget_all: "ticks" }));
+            const sym = document.getElementById('marketSelect').value;
+            document.getElementById('activeSymbol').innerText = sym;
+            socket.send(JSON.stringify({ ticks: sym, subscribe: 1 }));
+            socket.send(JSON.stringify({ proposal_open_contract: 1, subscribe: 1 }));
+        }
+
+        // Event Listeners
+        try {
+            document.getElementById('connectBtn').onclick = function() {
+                const btn = this;
+                if (socket && socket.readyState === 1) {
+                    // disconnect
+                    try { socket.close(); } catch(e) { console.warn(e); }
+                    addLog('Disconnected by user', 'warn');
+                    btn.innerText = 'Connect';
+                    btn.className = 'px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-indigo-500 shadow-lg shadow-indigo-500/20';
+                    btn.disabled = false;
+                    try { document.getElementById('logoutBtn').style.display = 'none'; } catch(e){}
+                    document.getElementById('connIndicator').className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+                    document.getElementById('connText').innerText = 'Neural Link: Disconnected';
+                    document.getElementById('startBtn').classList.add('opacity-50', 'cursor-not-allowed');
+                    socket = null;
+                } else {
+                    // initiate connect
+                    btn.disabled = true;
+                    connect();
+                    btn.innerText = 'Connecting...';
+                    btn.className = 'px-6 py-2.5 bg-yellow-600 text-white rounded-xl text-[10px] font-black uppercase transition-all shadow-lg';
+                }
+            };
+            document.getElementById('startBtn').onclick = function() {
+                isRunning = !isRunning;
+                this.innerText = isRunning ? "HALT EXECUTION" : "ENGAGE QUANTUM";
+                this.className = `w-full py-4 rounded-xl font-black text-[10px] tracking-widest transition-all ${isRunning ? 'bg-rose-600' : 'bg-indigo-600'}`;
+                document.getElementById('statusGlow').style.opacity = isRunning ? '0.3' : '0';
+                addLog(isRunning ? "Neural Engine Active" : "Neural Engine Paused", isRunning ? "success" : "warn");
+            };
+
+            document.getElementById('optimizeStrategyBtn').onclick = optimizeStrategy;
+            document.getElementById('voiceBriefingBtn').onclick = playVoiceBriefing;
+            document.getElementById('marketSelect').onchange = updateSubscription;
+
+            // Logout button - show lock overlay and close socket
+            document.getElementById('logoutBtn').onclick = function() {
+                try { if (socket) socket.close(); } catch(e){}
+                socket = null;
+                const btn = document.getElementById('connectBtn');
+                if (btn) { btn.innerText = 'Connect'; btn.disabled = false; btn.className = 'px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase transition-all hover:bg-indigo-500 shadow-lg shadow-indigo-500/20'; }
+                document.getElementById('logoutBtn').style.display = 'none';
+                document.getElementById('connIndicator').className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+                document.getElementById('connText').innerText = 'Neural Link: Disconnected';
+                document.getElementById('startBtn').classList.add('opacity-50', 'cursor-not-allowed');
+                // Show lock overlay and hide app view (log out)
+                document.getElementById('loginOverlay').style.display = '';
+                document.getElementById('app').style.display = 'none';
+                window.kut_unlocked = false;
+                aiReady = false;
+                addLog('Logged out and returned to lock screen', 'info');
+            };
+
+            // sync header bulk input with main bulk control
+            const bulkTop = document.getElementById('bulkTop');
+            const bulkMain = document.getElementById('bulkSize');
+            if (bulkTop && bulkMain) {
+                bulkTop.addEventListener('change', () => { bulkMain.value = bulkTop.value; });
+                bulkMain.addEventListener('change', () => { bulkTop.value = bulkMain.value; });
+            }
+
+            function manualTrade(dir) {
+                    addLog(`Manual ${dir} purchase initiated`);
+                    executeTrade(dir);
+                }
+            } catch (e) {
+                console.error('UI init error', e);
+                try { addLog('UI initialization error: ' + (e && e.message ? e.message : e), 'error'); } catch (e2){}
+            }
+    </script>
+</body>
+</html>
